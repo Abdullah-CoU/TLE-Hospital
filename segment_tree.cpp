@@ -10,14 +10,12 @@
 #define Input               freopen("in.txt","r",stdin)
 #define Output              freopen("out.txt","w",stdout)
 #define MOD                 1000000007
-#define sz                  200005
 using namespace std;
 
 const int N = 200005;
-typedef int item;
 
 
-item a[N];
+int a[N];
 
 
 struct segtree
@@ -25,13 +23,13 @@ struct segtree
 #define lft (node<<1)
 #define rgt ((node<<1)|1)
 
-	item tree[4 * N];
-
-	item NEUTRAL_VALUE = 0;
-	item single(item v) {
-		return v;
+	std::vector<ll> tree;
+	segtree() {}
+	segtree(int n) {
+		tree.assign(4 * n, 0);
 	}
-	item merge(item a, item b) {
+
+	ll merge(int a, int b) {
 		return a + b;
 	}
 
@@ -46,27 +44,25 @@ struct segtree
 		tree[node] = merge(tree[lft], tree[rgt]);
 	}
 
-	void Update(int node, int b, int e, int i, int x) {
+	void Update(int node, int b, int e, int i, ll val) {
 		if (i < b || i > e) return ;
 		if (b == e && b == i) {
-			tree[node] = x;
+			tree[node] = val;
 			return ;
 		}
 		int mid = (b + e) >> 1;
-		Update(lft, b, mid, i, x);
-		Update(rgt, mid + 1, e, i, x);
+		Update(lft, b, mid, i, val);
+		Update(rgt, mid + 1, e, i, val);
 		tree[node] = merge(tree[lft], tree[rgt]);
 	}
 
-	item Query(int node, int b, int e, int i, int j) {
-		if (j < b || i > e) return NEUTRAL_VALUE;
+	ll Query(int node, int b, int e, int i, int j) {
+		if (j < b || i > e) return 0;
 		if (b >= i && e <= j) {
 			return tree[node];
 		}
 		int mid = (b + e) >> 1;
-		item p = Query(lft, b, mid, i, j);
-		item q = Query(rgt, mid + 1, e, i, j);
-		return merge(p, q);
+		return merge(Query(lft, b, mid, i, j), Query(rgt, mid + 1, e, i, j));
 	}
 
 };
@@ -87,4 +83,6 @@ int main()
 		Solve(t);
 	return 0;
 }
+
+
 
